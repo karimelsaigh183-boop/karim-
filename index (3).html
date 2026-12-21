@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>الفاتورة</title>
+<style>
+:root{--bg:#f7f1e4;--card:#fffdf7;--ink:#1d1d1d;--mut:#6b6455;--gold:#7a5a12;--line:#e3d9c0;--ok:#2f6b3a;--okbg:#e3f1e2;--bad:#8a2a2a;--badbg:#f7e1de}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+h1{margin:0;text-align:center;font-size:1.5rem;color:var(--gold)}.sub{text-align:center;color:var(--mut);font-size:.85rem;margin:2px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:7px 2px;text-align:right}th{color:var(--mut);font-weight:400;font-size:.8rem}
+.kv td:first-child{color:var(--mut)}.kv td:last-child{text-align:left;font-weight:700}
+.items{margin-top:8px;border-top:1px solid var(--line)}.items tr+tr td{border-top:1px solid var(--line)}.items td:last-child,.items th:last-child{text-align:left}
+.tot{background:#f3ecd9;border-radius:10px;padding:10px 12px;margin-top:12px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.tot .g{font-size:1.1rem;font-weight:700}
+.st{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:.9rem}.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.neu{background:#f3ecd9;color:var(--mut)}
+.btn{display:block;width:100%;margin-top:12px;padding:11px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:10px;font-size:1rem;font-family:inherit;cursor:pointer}
+@media print{.btn{display:none}body{background:#fff}.card{border:0}}
+</style></head><body><div class="wrap"><div class="card" id="c"><p class="sub" id="m">بيتحمل...</p></div></div>
+<script>
+(function(){
+var SHOP="مجوهرات كريم";
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function fmt(n){return Math.round(+n||0).toLocaleString("en-US")}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+function invCode(r){var s=[r.n,r.date,r.cust,r.total].concat((r.lines||[]).map(function(l){return[l.a,l.wg,l.wm,l.k,l.c,l.v].join("~")})).join("|"),h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().slice(-5)}
+function fail(t){document.getElementById("c").innerHTML="<h1>"+esc(SHOP)+"</h1><p class='sub'>الفاتورة</p><div class='st bad'>"+esc(t)+"</div>"}
+var h=location.hash.replace(/^#/,""),a;
+if(!h){fail("مفيش بيانات فاتورة في اللينك ده. امسح الـQR اللي على الفاتورة تاني.");return}
+try{a=JSON.parse(dec(h))}catch(e){fail("اللينك ناقص أو اتغيّر. امسح الـQR تاني أو راجع المحل.");return}
+var r={n:a[0],date:a[1],cust:a[2],total:a[3],lines:(a[9]||[]).map(function(l){return{a:l[0],wg:l[1],wm:l[2],k:l[3],c:l[4],v:l[5]}})},paid=a[4],rem=a[5],code=a[6],extra=+a[7]||0,gift=+a[8]||0;
+var rows=r.lines.map(function(l){var w=parseFloat((l.wg||"0")+"."+(l.wm||"0"))||0,c=+l.c||1;return"<tr><td>"+esc(l.a)+(c>1?" (×"+c+")":"")+"</td><td>"+esc(l.k)+"</td><td>"+(w>0?w.toFixed(2):"")+"</td><td>"+fmt(l.v)+"</td></tr>"}).join("");
+var st;
+if(extra>0)st="<div class='st neu'>الفاتورة فيها "+extra+" بند زيادة مش ظاهرين هنا. كود التحقق: "+esc(code)+"</div>";
+else if(invCode(r)===code)st="<div class='st ok'>فاتورة سليمة، كود التحقق: "+esc(code)+"</div>";
+else st="<div class='st bad'>البيانات مش مطابقة لكود التحقق ("+esc(code)+"). راجع المحل.</div>";
+document.title="فاتورة "+r.n;
+document.getElementById("c").innerHTML="<h1>"+esc(SHOP)+"</h1><p class='sub'>"+(gift?"فاتورة هدية":"فاتورة بيع")+"</p>"+
+"<table class='kv'><tr><td>رقم الفاتورة</td><td>"+esc(r.n)+"</td></tr><tr><td>التاريخ</td><td>"+esc(r.date)+"</td></tr>"+(r.cust?"<tr><td>العميل</td><td>"+esc(r.cust)+"</td></tr>":"")+"</table>"+
+"<table class='items'><tr><th>الصنف</th><th>عيار</th><th>وزن</th><th>القيمة</th></tr>"+rows+"</table>"+
+"<div class='tot'><div class='g'><span>الإجمالي</span><span>"+fmt(r.total)+" جنيه</span></div>"+(gift?"":"<div><span>المدفوع</span><span>"+fmt(paid)+" جنيه</span></div>")+(rem>0?"<div style='color:var(--bad)'><span>المتبقي</span><span>"+fmt(rem)+" جنيه</span></div>":"")+"</div>"+st+
+"<button class='btn' type='button' onclick='window.print()'>طباعة أو حفظ PDF</button>";
+})();
+</script></body></html>
