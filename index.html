@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12372a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>استعلام فاتورة</title>
+  <style>
+    :root {
+      --green: #12372a;
+      --green-2: #1f5c43;
+      --gold: #c6a15b;
+      --cream: #f6f3ec;
+      --paper: #fffefa;
+      --ink: #1d2521;
+      --muted: #68736d;
+      --line: #dde3df;
+      --success: #176b43;
+      --success-bg: #e9f5ef;
+      --warning: #94680b;
+      --warning-bg: #fff5dc;
+      --danger: #a33b32;
+      --danger-bg: #fdeceb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(198, 161, 91, .12), transparent 30rem),
+        var(--cream);
+      color: var(--ink);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .shell { max-width: 620px; margin: 0 auto; padding: 22px 14px 34px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 4px 14px;
+      color: var(--green);
+    }
+    .brand-name { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+    .mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--green); color: white; font-size: 20px;
+      box-shadow: 0 7px 18px rgba(18,55,42,.16);
+    }
+    .secure { color: var(--muted); font-size: 12px; }
+    .card {
+      background: var(--paper);
+      border: 1px solid rgba(18,55,42,.10);
+      border-radius: 22px;
+      box-shadow: 0 16px 42px rgba(44,54,48,.10);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+      color: white;
+      padding: 24px 22px 20px;
+      text-align: center;
+    }
+    .eyebrow { color: #dce8e1; font-size: 13px; margin-bottom: 5px; }
+    h1 { margin: 0; font-size: 25px; }
+    .invoice-no { margin-top: 9px; direction: ltr; font-size: 14px; opacity: .92; }
+    .content { padding: 18px; }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .meta-item {
+      min-height: 74px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+    .label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .value { display: block; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .items { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #f4f6f4;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 8px;
+    }
+    td { padding: 12px 8px; border-top: 1px solid var(--line); font-size: 13px; }
+    th:first-child, td:first-child { text-align: right; }
+    th:not(:first-child), td:not(:first-child) { text-align: left; direction: ltr; }
+    .totals {
+      margin-top: 12px;
+      background: #f1eee4;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      direction: rtl;
+    }
+    .total-row strong { direction: ltr; }
+    .grand { color: var(--green); font-size: 20px; font-weight: 900; padding-top: 7px; border-top: 1px dashed #cfc8b5; }
+    .status {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 12px;
+      border-radius: 14px;
+      padding: 12px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .status.success { color: var(--success); background: var(--success-bg); }
+    .status.warning { color: var(--warning); background: var(--warning-bg); }
+    .status.danger { color: var(--danger); background: var(--danger-bg); }
+    .status.error { color: var(--danger); background: var(--danger-bg); text-align: center; justify-content: center; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    button {
+      min-height: 44px;
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--green);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.primary { background: var(--green); color: white; }
+    .footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 13px; }
+    @media (max-width: 430px) {
+      .shell { padding: 12px 8px 24px; }
+      .content { padding: 12px; }
+      .meta { gap: 7px; }
+      .meta-item { padding: 10px; }
+      th, td { padding-right: 5px; padding-left: 5px; }
+    }
+    @media print {
+      body { background: white; }
+      .shell { max-width: none; padding: 0; }
+      .brand, .secure, .actions, .footer { display: none; }
+      .card { border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand">
+      <div class="brand-name"><span class="mark">◆</span><span id="shopName">مجوهرات كريم</span></div>
+      <span class="secure">استعلام بدون تسجيل الدخول</span>
+    </div>
+
+    <article class="card" id="card">
+      <header class="header">
+        <div class="eyebrow" id="typeLabel">استعلام عن فاتورة</div>
+        <h1 id="title">جارٍ عرض الفاتورة</h1>
+        <div class="invoice-no" id="invoiceNo"></div>
+      </header>
+      <div class="content" id="content">
+        <div class="status warning">بيتم تحميل بيانات الفاتورة...</div>
+      </div>
+    </article>
+    <div class="footer" id="footer">يتم عرض تفاصيل الفاتورة المرفقة في رمز الاستعلام فقط</div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var shopName = "مجوهرات كريم";
+      var content = document.getElementById("content");
+      var title = document.getElementById("title");
+      var invoiceNo = document.getElementById("invoiceNo");
+
+      function esc(value) {
+        var div = document.createElement("div");
+        div.textContent = value == null ? "" : String(value);
+        return div.innerHTML;
+      }
+
+      function number(value) {
+        var n = Number(value);
+        return isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0";
+      }
+
+      function decodePayload(value) {
+        value = value.replace(/-/g, "+").replace(/_/g, "/");
+        while (value.length % 4) value += "=";
+        var binary = atob(value);
+        var bytes = Uint8Array.from(binary, function (character) { return character.charCodeAt(0); });
+        return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      }
+
+      function checksum(invoice) {
+        var source = [
+          invoice.number,
+          invoice.date,
+          invoice.customer,
+          invoice.total
+        ].concat((invoice.lines || []).map(function (line) {
+          return [line.name, line.grams, line.milligrams, line.karat, line.count, line.value].join("~");
+        })).join("|");
+
+        var hash = 7;
+        for (var i = 0; i < source.length; i++) {
+          hash = (hash * 31 + source.charCodeAt(i)) >>> 0;
+        }
+        return hash.toString(36).toUpperCase().slice(-5);
+      }
+
+      function getPayload() {
+        var query = new URLSearchParams(location.search);
+        var hash = location.hash.replace(/^#/, "").trim();
+        var id = query.get("invoice") || query.get("id") || "";
+
+        if (!hash && id) return { kind: "id", value: id };
+        if (!hash) return null;
+
+        try {
+          var decoded = decodePayload(hash);
+          if (Array.isArray(decoded)) {
+            return {
+              kind: "payload",
+              value: {
+                number: decoded[0] || "",
+                date: decoded[1] || "",
+                customer: decoded[2] || "",
+                total: Number(decoded[3]) || 0,
+                paid: Number(decoded[4]) || 0,
+                remaining: Number(decoded[5]) || 0,
+                code: decoded[6] || "",
+                extra: Number(decoded[7]) || 0,
+                gift: Boolean(decoded[8]),
+                lines: (decoded[9] || []).map(function (line) {
+                  return {
+                    name: line[0] || "",
+                    grams: line[1] || "0",
+                    milligrams: line[2] || "0",
+                    karat: line[3] || "",
+                    count: Number(line[4]) || 1,
+                    value: Number(line[5]) || 0
+                  };
+                })
+              }
+            };
+          }
+          if (decoded && typeof decoded === "object") return { kind: "payload", value: decoded };
+        } catch (error) {
+          if (/^[A-Za-z0-9\u0600-\u06FF\/_.\-]{2,80}$/.test(hash)) {
+            return { kind: "id", value: decodeURIComponent(hash) };
+          }
+        }
+        return { kind: "invalid" };
+      }
+
+      function renderError(message) {
+        title.textContent = "لا توجد بيانات للاستعلام";
+        invoiceNo.textContent = "";
+        content.innerHTML =
+          '<div class="status error"><span>⚠</span><div>' + esc(message) + "</div></div>" +
+          '<div class="actions"><button type="button" onclick="location.reload()">إعادة المحاولة</button><button class="primary" type="button" onclick="window.print()">طباعة الشاشة</button></div>';
+      }
+
+      function renderId(id) {
+        title.textContent = "رقم الفاتورة";
+        invoiceNo.textContent = id;
+        document.title = "فاتورة " + id;
+        content.innerHTML =
+          '<div class="meta">' +
+            '<div class="meta-item"><span class="label">رقم الاستعلام</span><span class="value" style="direction:ltr">' + esc(id) + "</span></div>" +
+            '<div class="meta-item"><span class="label">المصدر</span><span class="value">رمز QR للفاتورة</span></div>' +
+          "</div>" +
+          '<div class="status warning"><span>ⓘ</span><div>تمت قراءة رقم الفاتورة، لكن شاشة الاستعلام التفصيلية تحتاج اتصال بخدمة بيانات الفواتير.</div></div>' +
+          '<div class="actions"><button type="button" onclick="window.history.length > 1 && window.history.back()">رجوع</button><button class="primary" type="button" onclick="window.print()">طباعة</button></div>';
+      }
+
+      function renderInvoice(invoice) {
+        var expected = invoice.code ? checksum(invoice) : "";
+        var valid = !!invoice.code && expected === String(invoice.code).toUpperCase();
+        var hasExtra = Number(invoice.extra) > 0;
+
+        title.textContent = invoice.gift ? "فاتورة هدية" : "فاتورة بيع";
+        invoiceNo.textContent = "رقم الفاتورة: " + (invoice.number || "غير متوفر");
+        document.title = "فاتورة " + (invoice.number || "");
+
+        var rows = (invoice.lines || []).map(function (line) {
+          var grams = Number(line.grams) || 0;
+          var milligrams = Number(line.milligrams) || 0;
+          var weight = grams || milligrams ? (grams + milligrams / 100).toFixed(2) : "";
+          var count = Number(line.count) || 1;
+          return "<tr>" +
+            "<td>" + esc(line.name) + (count > 1 ? " × " + count : "") + "</td>" +
+            "<td>" + esc(line.karat || "-") + "</td>" +
+            "<td>" + (weight ? esc(weight) : "-") + "</td>" +
+            "<td>" + number(line.value) + "</td>" +
+            "</tr>";
+        }).join("");
+
+        var statusText;
+        var statusClass;
+        if (hasExtra) {
+          statusClass = "warning";
+          statusText = "تحذير: توجد " + number(invoice.extra) + " بنود إضافية غير مضمنة في رمز الاستعلام. يرجى مراجعة الفاتورة الأصلية.";
+        } else if (valid) {
+          statusClass = "success";
+          statusText = "البيانات المطابقة لكود التحقق: " + esc(invoice.code);
+        } else if (invoice.code) {
+          statusClass = "danger";
+          statusText = "كود التحقق غير مطابق للبيانات المعروضة. يرجى مراجعة الفاتورة أو المحل.";
+        } else {
+          statusClass = "warning";
+          statusText = "تم عرض تفاصيل الفاتورة؛ لا يتوفر كود تحقق مضمّن مع هذا الرمز.";
+        }
+
+        content.innerHTML =
+          '<div class="meta">' +
+            '<div class="meta-item"><span class="label">رقم الفاتورة</span><span class="value" style="direction:ltr">' + esc(invoice.number || "-") + "</span></div>" +
+            '<div class="meta-item"><span class="label">التاريخ</span><span class="value">' + esc(invoice.date || "-") + "</span></div>" +
+            (invoice.customer ? '<div class="meta-item" style="grid-column:1/-1"><span class="label">العميل</span><span class="value">' + esc(invoice.customer) + "</span></div>" : "") +
+          "</div>" +
+          '<div class="items"><table>' +
+            "<thead><tr><th>الصنف</th><th>عيار</th><th>الوزن</th><th>القيمة</th></tr></thead>" +
+            "<tbody>" + (rows || '<tr><td colspan="4">لا توجد بنود تفصيلية</td></tr>') + "</tbody>" +
+          "</table></div>" +
+          '<div class="totals">' +
+            '<div class="total-row grand"><span>الإجمالي</span><strong>' + number(invoice.total) + " جنيه</strong></div>" +
+            (!invoice.gift ? '<div class="total-row"><span>المدفوع</span><strong>' + number(invoice.paid) + " جنيه</strong></div>" : "") +
+            (Number(invoice.remaining) > 0 ? '<div class="total-row" style="color:var(--danger)"><span>المتبقي</span><strong>' + number(invoice.remaining) + " جنيه</strong></div>" : "") +
+          "</div>" +
+          '<div class="status ' + statusClass + '"><span>' + (statusClass === "success" ? "✓" : "ⓘ") + "</span><div>" + statusText + "</div></div>" +
+          '<div class="actions"><button type="button" onclick="location.href=location.pathname">مسح الصفحة</button><button class="primary" type="button" onclick="window.print()">طباعة / حفظ PDF</button></div>';
+      }
+
+      var payload = getPayload();
+      if (!payload) {
+        renderError("امسح رمز QR الموجود على الفاتورة لعرض تفاصيلها.");
+      } else if (payload.kind === "invalid") {
+        renderError("البيانات الموجودة في رمز الاستعلام غير صالحة أو تعرّضت للتغيير.");
+      } else if (payload.kind === "id") {
+        renderId(payload.value);
+      } else {
+        renderInvoice(payload.value);
+      }
+    }());
+  </script>
+</body>
+</html>
